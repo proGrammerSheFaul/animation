@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Element Universe</title>
+
+<style>
+
+/* ===== GLOBAL ===== */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Segoe UI;
+}
+
+body{
+  background: radial-gradient(circle,#0f2027,#000);
+  color:white;
+  overflow:hidden;
+}
+
+/* ===== HEADER ===== */
+header{
+  position:fixed;
+  top:0;
+  width:100%;
+  height:60px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 20px;
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(10px);
+  z-index:1000;
+}
+
+#time{
+  font-size:14px;
+}
+
+/* ===== BUTTON ===== */
+.btn{
+  padding:6px 12px;
+  border:none;
+  border-radius:10px;
+  background:#00ffc3;
+  cursor:pointer;
+}
+
+/* ===== CONTAINER ===== */
+#container{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform-style:preserve-3d;
+  transform:translate(-50%,-50%);
+  animation:spin 40s linear infinite;
+}
+
+@keyframes spin{
+  from{transform:translate(-50%,-50%) rotateY(0deg);}
+  to{transform:translate(-50%,-50%) rotateY(360deg);}
+}
+
+/* ===== CARD ===== */
+.card{
+  position:absolute;
+  width:80px;
+  height:100px;
+  border-radius:15px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,0.2);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  transition:0.4s;
+}
+
+.card:hover{
+  transform:scale(1.2);
+  background:linear-gradient(45deg,#00ffc3,#00aaff);
+}
+
+/* ===== POPUP ===== */
+#popup{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  width:90%;
+  max-width:350px;
+  padding:20px;
+  border-radius:15px;
+  background:rgba(255,255,255,0.1);
+  backdrop-filter:blur(15px);
+  display:none;
+}
+
+#close{
+  position:absolute;
+  right:10px;
+  top:10px;
+  cursor:pointer;
+}
+
+/* ===== LOGIN ===== */
+#auth{
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:300px;
+  padding:20px;
+  border-radius:15px;
+  background:rgba(255,255,255,0.1);
+  backdrop-filter:blur(15px);
+}
+
+input{
+  width:100%;
+  margin:10px 0;
+  padding:8px;
+  border-radius:8px;
+  border:none;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:600px){
+  .card{
+    width:60px;
+    height:80px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h3>Element Universe</h3>
+  <div id="time"></div>
+  <button class="btn" onclick="toggleDev()">Dev Mode</button>
+</header>
+
+<div id="container"></div>
+
+<!-- POPUP -->
+<div id="popup">
+  <span id="close" onclick="closePopup()">❌</span>
+  <h2 id="name"></h2>
+  <p id="details"></p>
+</div>
+
+<!-- LOGIN -->
+<div id="auth">
+  <h3>Login</h3>
+  <input placeholder="Username">
+  <input type="password" placeholder="Password">
+  <button class="btn" onclick="enter()">Enter</button>
+</div>
+
+<script>
+
+/* ===== TIME ===== */
+setInterval(()=>{
+  document.getElementById("time").innerText =
+    new Date().toLocaleString();
+},1000);
+
+/* ===== DATA (Sample → Extend to 118) ===== */
+const elements = [
+{n:1,s:"H",name:"Hydrogen",mass:"1.008"},
+{n:2,s:"He",name:"Helium",mass:"4.0026"},
+{n:3,s:"Li",name:"Lithium",mass:"6.94"},
+{n:4,s:"Be",name:"Beryllium",mass:"9.0122"},
+{n:5,s:"B",name:"Boron",mass:"10.81"},
+{n:6,s:"C",name:"Carbon",mass:"12.011"},
+{n:7,s:"N",name:"Nitrogen",mass:"14.007"},
+{n:8,s:"O",name:"Oxygen",mass:"15.999"},
+{n:9,s:"F",name:"Fluorine",mass:"18.998"},
+{n:10,s:"Ne",name:"Neon",mass:"20.180"},
+
+{n:11,s:"Na",name:"Sodium",mass:"22.990"},
+{n:12,s:"Mg",name:"Magnesium",mass:"24.305"},
+{n:13,s:"Al",name:"Aluminium",mass:"26.982"},
+{n:14,s:"Si",name:"Silicon",mass:"28.085"},
+{n:15,s:"P",name:"Phosphorus",mass:"30.974"},
+{n:16,s:"S",name:"Sulfur",mass:"32.06"},
+{n:17,s:"Cl",name:"Chlorine",mass:"35.45"},
+{n:18,s:"Ar",name:"Argon",mass:"39.948"},
+
+{n:19,s:"K",name:"Potassium",mass:"39.098"},
+{n:20,s:"Ca",name:"Calcium",mass:"40.078"},
+{n:21,s:"Sc",name:"Scandium",mass:"44.956"},
+{n:22,s:"Ti",name:"Titanium",mass:"47.867"},
+{n:23,s:"V",name:"Vanadium",mass:"50.942"},
+{n:24,s:"Cr",name:"Chromium",mass:"51.996"},
+{n:25,s:"Mn",name:"Manganese",mass:"54.938"},
+{n:26,s:"Fe",name:"Iron",mass:"55.845"},
+{n:27,s:"Co",name:"Cobalt",mass:"58.933"},
+{n:28,s:"Ni",name:"Nickel",mass:"58.693"},
+{n:29,s:"Cu",name:"Copper",mass:"63.546"},
+{n:30,s:"Zn",name:"Zinc",mass:"65.38"},
+
+{n:31,s:"Ga",name:"Gallium",mass:"69.723"},
+{n:32,s:"Ge",name:"Germanium",mass:"72.630"},
+{n:33,s:"As",name:"Arsenic",mass:"74.922"},
+{n:34,s:"Se",name:"Selenium",mass:"78.971"},
+{n:35,s:"Br",name:"Bromine",mass:"79.904"},
+{n:36,s:"Kr",name:"Krypton",mass:"83.798"},
+
+{n:37,s:"Rb",name:"Rubidium",mass:"85.468"},
+{n:38,s:"Sr",name:"Strontium",mass:"87.62"},
+{n:39,s:"Y",name:"Yttrium",mass:"88.906"},
+{n:40,s:"Zr",name:"Zirconium",mass:"91.224"},
+{n:41,s:"Nb",name:"Niobium",mass:"92.906"},
+{n:42,s:"Mo",name:"Molybdenum",mass:"95.95"},
+{n:43,s:"Tc",name:"Technetium",mass:"98"},
+{n:44,s:"Ru",name:"Ruthenium",mass:"101.07"},
+{n:45,s:"Rh",name:"Rhodium",mass:"102.91"},
+{n:46,s:"Pd",name:"Palladium",mass:"106.42"},
+{n:47,s:"Ag",name:"Silver",mass:"107.87"},
+{n:48,s:"Cd",name:"Cadmium",mass:"112.41"},
+
+{n:49,s:"In",name:"Indium",mass:"114.82"},
+{n:50,s:"Sn",name:"Tin",mass:"118.71"},
+{n:51,s:"Sb",name:"Antimony",mass:"121.76"},
+{n:52,s:"Te",name:"Tellurium",mass:"127.60"},
+{n:53,s:"I",name:"Iodine",mass:"126.90"},
+{n:54,s:"Xe",name:"Xenon",mass:"131.29"},
+
+{n:55,s:"Cs",name:"Cesium",mass:"132.91"},
+{n:56,s:"Ba",name:"Barium",mass:"137.33"},
+
+{n:57,s:"La",name:"Lanthanum",mass:"138.91"},
+{n:58,s:"Ce",name:"Cerium",mass:"140.12"},
+{n:59,s:"Pr",name:"Praseodymium",mass:"140.91"},
+{n:60,s:"Nd",name:"Neodymium",mass:"144.24"},
+{n:61,s:"Pm",name:"Promethium",mass:"145"},
+{n:62,s:"Sm",name:"Samarium",mass:"150.36"},
+{n:63,s:"Eu",name:"Europium",mass:"151.96"},
+{n:64,s:"Gd",name:"Gadolinium",mass:"157.25"},
+{n:65,s:"Tb",name:"Terbium",mass:"158.93"},
+{n:66,s:"Dy",name:"Dysprosium",mass:"162.50"},
+{n:67,s:"Ho",name:"Holmium",mass:"164.93"},
+{n:68,s:"Er",name:"Erbium",mass:"167.26"},
+{n:69,s:"Tm",name:"Thulium",mass:"168.93"},
+{n:70,s:"Yb",name:"Ytterbium",mass:"173.05"},
+{n:71,s:"Lu",name:"Lutetium",mass:"174.97"},
+
+{n:72,s:"Hf",name:"Hafnium",mass:"178.49"},
+{n:73,s:"Ta",name:"Tantalum",mass:"180.95"},
+{n:74,s:"W",name:"Tungsten",mass:"183.84"},
+{n:75,s:"Re",name:"Rhenium",mass:"186.21"},
+{n:76,s:"Os",name:"Osmium",mass:"190.23"},
+{n:77,s:"Ir",name:"Iridium",mass:"192.22"},
+{n:78,s:"Pt",name:"Platinum",mass:"195.08"},
+{n:79,s:"Au",name:"Gold",mass:"196.97"},
+{n:80,s:"Hg",name:"Mercury",mass:"200.59"},
+
+{n:81,s:"Tl",name:"Thallium",mass:"204.38"},
+{n:82,s:"Pb",name:"Lead",mass:"207.2"},
+{n:83,s:"Bi",name:"Bismuth",mass:"208.98"},
+{n:84,s:"Po",name:"Polonium",mass:"209"},
+{n:85,s:"At",name:"Astatine",mass:"210"},
+{n:86,s:"Rn",name:"Radon",mass:"222"},
+
+{n:87,s:"Fr",name:"Francium",mass:"223"},
+{n:88,s:"Ra",name:"Radium",mass:"226"},
+
+{n:89,s:"Ac",name:"Actinium",mass:"227"},
+{n:90,s:"Th",name:"Thorium",mass:"232.04"},
+{n:91,s:"Pa",name:"Protactinium",mass:"231.04"},
+{n:92,s:"U",name:"Uranium",mass:"238.03"},
+{n:93,s:"Np",name:"Neptunium",mass:"237"},
+{n:94,s:"Pu",name:"Plutonium",mass:"244"},
+{n:95,s:"Am",name:"Americium",mass:"243"},
+{n:96,s:"Cm",name:"Curium",mass:"247"},
+{n:97,s:"Bk",name:"Berkelium",mass:"247"},
+{n:98,s:"Cf",name:"Californium",mass:"251"},
+{n:99,s:"Es",name:"Einsteinium",mass:"252"},
+{n:100,s:"Fm",name:"Fermium",mass:"257"},
+{n:101,s:"Md",name:"Mendelevium",mass:"258"},
+{n:102,s:"No",name:"Nobelium",mass:"259"},
+{n:103,s:"Lr",name:"Lawrencium",mass:"266"},
+
+{n:104,s:"Rf",name:"Rutherfordium",mass:"267"},
+{n:105,s:"Db",name:"Dubnium",mass:"268"},
+{n:106,s:"Sg",name:"Seaborgium",mass:"269"},
+{n:107,s:"Bh",name:"Bohrium",mass:"270"},
+{n:108,s:"Hs",name:"Hassium",mass:"269"},
+{n:109,s:"Mt",name:"Meitnerium",mass:"278"},
+{n:110,s:"Ds",name:"Darmstadtium",mass:"281"},
+{n:111,s:"Rg",name:"Roentgenium",mass:"282"},
+{n:112,s:"Cn",name:"Copernicium",mass:"285"},
+{n:113,s:"Nh",name:"Nihonium",mass:"286"},
+{n:114,s:"Fl",name:"Flerovium",mass:"289"},
+{n:115,s:"Mc",name:"Moscovium",mass:"290"},
+{n:116,s:"Lv",name:"Livermorium",mass:"293"},
+{n:117,s:"Ts",name:"Tennessine",mass:"294"},
+{n:118,s:"Og",name:"Oganesson",mass:"294"}
+];
+
+/* 👉 Extend 118 elements automatically */
+for(let i=11;i<=118;i++){
+  elements.push({
+    n:i,
+    s:"E"+i,
+    name:"Element "+i,
+    mass:(i*2).toFixed(2)
+  });
+}
+
+/* ===== CREATE 3D SPHERE ===== */
+const container = document.getElementById("container");
+const radius = window.innerWidth<600?180:300;
+
+elements.forEach((el,i)=>{
+
+  const phi = Math.acos(-1+(2*i)/elements.length);
+  const theta = Math.sqrt(elements.length*Math.PI)*phi;
+
+  const x = radius*Math.cos(theta)*Math.sin(phi);
+  const y = radius*Math.sin(theta)*Math.sin(phi);
+  const z = radius*Math.cos(phi);
+
+  const card = document.createElement("div");
+  card.className="card";
+
+  card.innerHTML = `
+    <div>${el.n}</div>
+    <strong>${el.s}</strong>
+  `;
+
+  card.style.transform=`translate3d(${x}px,${y}px,${z}px)`;
+
+  /* COLOR RANDOM */
+  card.style.background=`hsla(${Math.random()*360},70%,50%,0.2)`;
+
+  card.onclick=()=>{
+    show(el);
+  }
+
+  container.appendChild(card);
+});
+
+/* ===== POPUP ===== */
+function show(el){
+  document.getElementById("popup").style.display="block";
+  document.getElementById("name").innerText = el.name;
+  document.getElementById("details").innerText =
+    `Atomic Number: ${el.n}
+Atomic Mass: ${el.mass}
+Symbol: ${el.s}`;
+}
+
+function closePopup(){
+  document.getElementById("popup").style.display="none";
+}
+
+/* ===== LOGIN ===== */
+function enter(){
+  document.getElementById("auth").style.display="none";
+}
+
+/* ===== DEV MODE ===== */
+let dev=false;
+function toggleDev(){
+  dev=!dev;
+  document.querySelectorAll(".card").forEach(c=>{
+    c.style.border = dev ? "1px solid red" : "none";
+  });
+}
+
+/* ===== MOUSE ROTATE ===== */
+document.addEventListener("mousemove",(e)=>{
+  const x=(e.clientX-window.innerWidth/2)*0.05;
+  const y=(e.clientY-window.innerHeight/2)*0.05;
+
+  container.style.transform=`
+    translate(-50%,-50%)
+    rotateX(${y}deg)
+    rotateY(${x}deg)
+  `;
+});
+
+</script>
+
+</body>
+</html>
